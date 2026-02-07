@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f4f7fe; /* Light Clinical BG */
+  --foreground: #1b2559; /* Dark Navy Text */
 }
 
 @theme inline {
@@ -14,8 +14,8 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #0b1437; /* Darker Navy for Dark Mode */
+    --foreground: #ffffff;
   }
 }
 

@@ -1,0 +1,11 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // TEMPORARY: Allow all access for development
+    // TODO: Implement proper authentication-based rules for production
+    match /{document=**} {
+      allow read, write: if true;
+    }
+  }
+}
