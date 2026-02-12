@@ -155,48 +155,75 @@ interface ImprovementCardProps {
   title?: string;
   feedback?: string;
   advice?: string[];
+  isLoading?: boolean;
 }
 
 export const ImprovementCard = ({ 
   score = 0, 
   title = "Analysis Pending", 
   feedback = "Start trading to unlock insights.", 
-  advice = ["Complete your first trade.", "Ensure you set a stop loss."] 
+  advice = ["Complete your first trade.", "Ensure you set a stop loss."],
+  isLoading = false
 }: ImprovementCardProps) => {
   return (
-    <div className="p-6 rounded-3xl bg-gradient-to-br from-[#868CFF] to-[#4318FF] text-white shadow-lg overflow-hidden relative">
+    <div className="p-6 rounded-3xl bg-gradient-to-br from-[#868CFF] to-[#4318FF] text-white shadow-lg overflow-hidden relative min-h-[300px] transition-all duration-500">
       <div className="absolute top-0 right-0 p-32 bg-white/10 rounded-full -translate-y-16 translate-x-16 blur-3xl"></div>
       
-      <h3 className="text-xl font-bold mb-4 relative z-10">Improvement Levels</h3>
-      <div className="space-y-4 relative z-10">
-        <div className="bg-white/10 backdrop-blur-sm p-4 rounded-xl border border-white/10">
-          <div className="flex justify-between items-center mb-2">
-            <span className="text-sm font-medium text-purple-100">{title}</span>
-            <span className="text-xs font-bold bg-white/20 px-2 py-1 rounded text-white">{score.toFixed(0)}%</span>
-          </div>
-          <div className="w-full bg-black/20 rounded-full h-1.5">
-            <div 
-                className="bg-white h-1.5 rounded-full shadow-[0_0_10px_rgba(255,255,255,0.5)] transition-all duration-1000"
-                style={{ width: `${Math.min(100, Math.max(0, score))}%` }}
-            ></div>
-          </div>
-          <p className="text-xs text-purple-100 mt-2 opacity-80">
-            {feedback}
-          </p>
-        </div>
-
-        <div className="space-y-2">
-          <p className="text-xs uppercase tracking-wider text-purple-200 font-semibold">Recent Lessons</p>
-          <ul className="text-sm space-y-1 text-white/90">
-             {advice.map((item, index) => (
-                <li key={index} className="flex items-start gap-2">
-                    <span className="mt-1.5 w-1 h-1 bg-white rounded-full flex-shrink-0"></span>
-                    {item}
-                </li>
-             ))}
-          </ul>
-        </div>
+      <div className="flex justify-between items-center mb-4 relative z-10">
+        <h3 className="text-xl font-bold">Improvement Levels</h3>
+        <span className="text-[10px] font-bold uppercase tracking-widest bg-white/20 px-2 py-0.5 rounded-full backdrop-blur-sm">AI Powered</span>
       </div>
+
+      {isLoading ? (
+        <div className="space-y-6 relative z-10 animate-pulse">
+          <div className="bg-white/10 backdrop-blur-sm p-4 rounded-xl border border-white/10">
+            <div className="flex justify-between items-center mb-2">
+              <div className="h-4 w-24 bg-white/20 rounded"></div>
+              <div className="h-4 w-8 bg-white/20 rounded"></div>
+            </div>
+            <div className="w-full bg-black/20 rounded-full h-1.5"></div>
+            <div className="h-3 w-48 bg-white/20 rounded mt-3"></div>
+          </div>
+          <div className="space-y-3">
+             <div className="h-3 w-32 bg-white/20 rounded"></div>
+             <div className="space-y-2">
+                <div className="h-3 w-full bg-white/10 rounded"></div>
+                <div className="h-3 w-full bg-white/10 rounded"></div>
+                <div className="h-3 w-4/5 bg-white/10 rounded"></div>
+             </div>
+          </div>
+        </div>
+      ) : (
+        <div className="space-y-4 relative z-10">
+          <div className="bg-white/10 backdrop-blur-sm p-4 rounded-xl border border-white/10">
+            <div className="flex justify-between items-center mb-2">
+              <span className="text-sm font-medium text-purple-100">{title}</span>
+              <span className="text-xs font-bold bg-white/20 px-2 py-1 rounded text-white">{score.toFixed(0)}%</span>
+            </div>
+            <div className="w-full bg-black/20 rounded-full h-1.5">
+              <div 
+                  className="bg-white h-1.5 rounded-full shadow-[0_0_10px_rgba(255,255,255,0.5)] transition-all duration-1000"
+                  style={{ width: `${Math.min(100, Math.max(0, score))}%` }}
+              ></div>
+            </div>
+            <p className="text-xs text-purple-100 mt-2 opacity-80">
+              {feedback}
+            </p>
+          </div>
+
+          <div className="space-y-2">
+            <p className="text-xs uppercase tracking-wider text-purple-200 font-semibold">Recent Lessons</p>
+            <ul className="text-sm space-y-2 text-white/90">
+               {advice.map((item, index) => (
+                  <li key={index} className="flex items-start gap-2">
+                      <span className="mt-1.5 w-1 h-1 bg-white rounded-full flex-shrink-0"></span>
+                      {item}
+                  </li>
+               ))}
+            </ul>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

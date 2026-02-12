@@ -100,6 +100,44 @@ function DashboardContent() {
     };
   }, [user]);
 
+  const [isAIAnalyzing, setIsAIAnalyzing] = useState(false);
+  const lastAnalysedMetrics = React.useRef<string>("");
+
+  const fetchAIAnalysis = async (metrics: any) => {
+    // Avoid redundant calls if metrics haven't changed meaningfully
+    const metricsStr = JSON.stringify({
+        winRate: metrics.winRate.toFixed(1),
+        rr: metrics.riskReward,
+        netPnl: Math.floor(metrics.netProfit),
+        risk: metrics.riskPerTrade.toFixed(1)
+    });
+    
+    if (metricsStr === lastAnalysedMetrics.current) return;
+    lastAnalysedMetrics.current = metricsStr;
+
+    setIsAIAnalyzing(true);
+    try {
+      const response = await fetch('/api/analyze-trading', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(metrics)
+      });
+      const aiResult = await response.json();
+      if (!aiResult.error) {
+        setImprovementData(prev => ({
+          ...prev,
+          title: aiResult.title,
+          feedback: aiResult.feedback,
+          advice: aiResult.advice
+        }));
+      }
+    } catch (error) {
+      console.error("Failed to fetch AI analysis:", error);
+    } finally {
+      setIsAIAnalyzing(false);
+    }
+  };
+
   // 2. Process Data on Updates
   React.useEffect(() => {
     if (!dataLoaded.trades || !dataLoaded.capital || !dataLoaded.taxes) return;
@@ -278,6 +316,7 @@ function DashboardContent() {
             setCapitalUtilization({ percent: utilPercent, value: avgTradeValue });
             setRiskPerTrade({ percent: riskPercent, value: avgLoss });
 
+             // Local Fallback analysis (before AI loads)
              let score = 0;
              const adviceList: string[] = [];
              
@@ -309,12 +348,27 @@ function DashboardContent() {
                  }
              }
  
-             setImprovementData({
+             setImprovementData(prev => ({
                  score,
-                 title,
-                 feedback,
-                 advice: adviceList.slice(0, 3)
-             });
+                 title: prev.title === "Analysis Pending" ? title : prev.title,
+                 feedback: prev.feedback === "Awaiting trade data..." ? feedback : prev.feedback,
+                 advice: prev.advice.length === 0 ? adviceList.slice(0, 3) : prev.advice
+             }));
+
+             // Trigger AI Analysis
+             if (trades.length > 0) {
+                 fetchAIAnalysis({
+                     winRate: winRateT,
+                     riskReward: rrRatio,
+                     netProfit: netPnlValue,
+                     avgWin: avgWinStat,
+                     avgLoss: avgLoss,
+                     totalDays: daysTraded,
+                     tradesCount: trades.length,
+                     capitalUtilization: utilPercent,
+                     riskPerTrade: riskPercent
+                 });
+             }
 
              // --- EXPIRY ANALYSIS ---
              const expiryTrades = trades.filter((t: any) => t.isExpiry);
@@ -469,6 +523,7 @@ function DashboardContent() {
               title={improvementData.title}
               feedback={improvementData.feedback}
               advice={improvementData.advice}
+              isLoading={isAIAnalyzing}
            />
             <div className="grid grid-cols-2 gap-4 flex-1">
                 <div className="p-4 rounded-2xl bg-emerald-900/20 border border-emerald-900/30 flex flex-col justify-center">
